@@ -1,9 +1,11 @@
 pipeline {
     agent any
+
     tools {
         jdk 'JDK25'
         maven 'Maven-3.10'
     }
+
     stages {
         stage('SCM Synchronization') {
             steps {
@@ -11,12 +13,14 @@ pipeline {
                 checkout scm
             }
         }
+
         stage('Static Verification') {
             steps {
                 echo 'Validating Maven project'
                 bat 'mvn validate'
             }
         }
+
         stage('Compilation & Automated Testing') {
             steps {
                 echo 'Compiling and executing JUnit tests'
@@ -28,15 +32,17 @@ pipeline {
                 }
             }
         }
+
         stage('SonarQube Analysis') {
             steps {
                 echo 'Starting SonarQube analysis'
                 withSonarQubeEnv('SonarQube-Local') {
-                    bat 'mvn sonar:sonar'
+                    bat 'mvn sonar:sonar -Dsonar.token=%SONAR_AUTH_TOKEN%'
                 }
             }
         }
     }
+
     post {
         success {
             echo 'Build and SonarQube analysis completed!'
